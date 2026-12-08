@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Windows Simulator</title>
+<meta name="claude:search" content="Симулятор Windows в браузере: пять эпох от Windows 95 до Windows 11. Есть рабочий стол, меню Пуск, окна, Проводник с файловой системой, cmd, PowerShell и Блокнот. Версию системы можно менять через меню Пуск.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--desk:#008080;--tbh:30px;--tb:#c0c0c0;--tbc:#000;--tt:linear-gradient(90deg,#000080,#1084d0);--ttc:#fff;--win:#c0c0c0;--wb:2px outset #fff;--r:0;--ff:"MS Sans Serif",Tahoma,Arial,sans-serif;--sb:#c0c0c0;--sbc:#000;--m:#c0c0c0;--mc:#000;--mh:#000080;--mhc:#fff}
+[data-os=xp]{--desk:linear-gradient(#5a8fd6,#8cbcf0 55%,#4fa233 56%,#357a20);--tbh:32px;--tb:linear-gradient(#3168d5,#245edb 20%,#1f4fc4);--tbc:#fff;--tt:linear-gradient(#0a5fe0,#0054e3 30%,#0a45c8);--win:#ece9d8;--wb:3px solid #0a45c8;--r:8px 8px 0 0;--ff:Tahoma,sans-serif;--sb:linear-gradient(#4cb04c,#2c7d2c);--sbc:#fff;--m:#fff;--mh:#316ac5}
+[data-os=w7]{--desk:radial-gradient(circle at 50% 40%,#46b0ec,#0b4f9c 75%);--tbh:40px;--tb:linear-gradient(#34506fe6,#0d1a2ee6);--tbc:#fff;--tt:linear-gradient(#d6e5f7,#a9c4e6);--ttc:#000;--win:#f0f0f0;--wb:1px solid #345;--r:8px;--ff:"Segoe UI",Arial,sans-serif;--sb:radial-gradient(#7de,#17a);--sbc:#fff;--m:#e8eef7;--mh:#bcd4f2;--mhc:#000}
+[data-os=w10]{--desk:linear-gradient(135deg,#0a2a5e,#1a6fc9);--tbh:40px;--tb:#101418;--tbc:#fff;--tt:#fff;--ttc:#000;--win:#fff;--wb:1px solid #2b6cb0;--r:0;--ff:"Segoe UI",Arial,sans-serif;--sb:transparent;--sbc:#fff;--m:#1f1f1f;--mc:#fff;--mh:#444}
+[data-os=w11]{--desk:linear-gradient(135deg,#a8c8f0,#5b7fd6 50%,#c9a6e8);--tbh:48px;--tb:#f3f3f3;--tbc:#000;--tt:#f3f3f3;--ttc:#000;--win:#fbfbfb;--wb:1px solid #ccc;--r:10px;--ff:"Segoe UI",Arial,sans-serif;--sb:transparent;--sbc:#0067c0;--m:#f3f3f3;--mc:#000;--mh:#e0e0e0;--mhc:#000}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:var(--ff);font-size:13px;user-select:none}
+#dk{position:fixed;left:0;right:0;top:0;bottom:calc(var(--tbh) + env(safe-area-inset-bottom,0px));background:var(--desk);overflow:hidden}
+#ic{position:absolute;left:8px;top:calc(8px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:6px}
+.di{width:80px;text-align:center;color:#fff;font-size:12px;text-shadow:1px 1px 2px #000;padding:4px}.di b{display:block;font-size:34px;font-weight:400}
+.di:hover{background:#ffffff30}
+#tb{position:fixed;left:0;right:0;bottom:0;height:var(--tbh);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:content-box;background:var(--tb);display:flex;align-items:stretch;z-index:9998;color:var(--tbc)}
+[data-os=w95] #tb{border-top:2px outset #fff}
+#st{border:0;padding:0 14px;background:var(--sb);color:var(--sbc);font:bold 15px var(--ff);cursor:pointer}
+[data-os=w95] #st{border:2px outset #fff;margin:2px;padding:0 8px;font-size:13px}
+[data-os=xp] #st{border-radius:0 14px 14px 0;font-style:italic;font-size:17px;padding:0 20px}
+[data-os=w7] #st,[data-os=w10] #st,[data-os=w11] #st{font-size:20px}
+#tasks{display:flex;gap:3px;margin:3px 6px;overflow:hidden}
+.tbtn{max-width:150px;min-width:40px;border:1px solid #ffffff40;background:#ffffff26;color:var(--tbc);border-radius:3px;font:12px var(--ff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.tbtn.on{background:#ffffff55}
+[data-os=w95] .tbtn{background:#c0c0c0;color:#000;border:2px outset #fff}[data-os=w95] .tbtn.on{border-style:inset;font-weight:bold}
+[data-os=w11] .tbtn{background:#0000000d;border-color:#0001}[data-os=w11] .tbtn.on{background:#0000001f}
+[data-os=w11] #tb{justify-content:center}[data-os=w11] #tray{position:absolute;right:8px;top:0;bottom:0}
+#tray{margin-left:auto;padding:0 12px;display:flex;align-items:center;font-size:12px}
+[data-os=xp] #tray{background:#0f8ee8}
+#sm{position:absolute;left:0;bottom:calc(var(--tbh) + env(safe-area-inset-bottom,0px));width:270px;max-width:100%;background:var(--m);color:var(--mc);display:none;z-index:9999;box-shadow:0 0 14px #0007;border-radius:var(--r);padding:4px 0;max-height:80%;overflow:auto}
+[data-os=w95] #sm{border:2px outset #fff}
+[data-os=w11] #sm{left:50%;transform:translateX(-50%);bottom:calc(58px + env(safe-area-inset-bottom,0px));width:340px;border-radius:12px}
+.mi{padding:8px 14px;display:flex;gap:10px;cursor:pointer}.mi:hover{background:var(--mh);color:var(--mhc)}.mh{padding:6px 14px;font-size:11px;opacity:.65}
+.win{position:absolute;background:var(--win);border:var(--wb);border-radius:var(--r);box-shadow:0 8px 24px #0006;display:flex;flex-direction:column;overflow:hidden;color:#000;font-family:var(--ff)}
+.win.max{left:0!important;top:0!important;width:100%!important;height:100%!important;border-radius:0}
+.tt{height:28px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 4px 0 8px;background:var(--tt);color:var(--ttc);font-weight:bold;touch-action:none;white-space:nowrap}
+.bd{flex:1;min-height:0;overflow:auto}
+.wb button{width:26px;height:20px;margin-left:2px;border:0;background:transparent;color:var(--ttc);font:12px sans-serif;cursor:pointer}
+[data-os=w95] .wb button{background:#c0c0c0;color:#000;border:2px outset #fff;height:18px}
+[data-os=xp] .wb button{background:#2f6fe8;border:1px solid #fff;border-radius:4px;color:#fff}[data-os=xp] .wb [data-a=c]{background:#d9532c}
+[data-os=w7] .wb button:hover,[data-os=w10] .wb button:hover,[data-os=w11] .wb button:hover{background:#0002}
+[data-os=w7] .wb [data-a=c]:hover,[data-os=w10] .wb [data-a=c]:hover,[data-os=w11] .wb [data-a=c]:hover{background:#e81123;color:#fff}
+.term{height:100%;overflow:auto;background:#000;color:#ccc;font:14px Consolas,"Lucida Console",monospace;padding:4px;white-space:pre-wrap;user-select:text}
+.term.ps{background:#012456;color:#eee}.term input{flex:1;background:none;border:0;outline:0;color:inherit;font:inherit;min-width:0}
+.ab{display:flex;gap:4px;padding:4px;height:34px}.ab input{flex:1;min-width:0}
+.fl{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:#fff;height:calc(100% - 34px);overflow:auto;align-content:flex-start}
+.fi{width:84px;text-align:center;font-size:12px;padding:4px;word-break:break-all}.fi:hover{background:#cde}.fi b{display:block;font-size:30px;font-weight:400}
+#boot{position:fixed;inset:0;background:#000;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:99999;font:28px var(--ff)}#boot small{font-size:14px;opacity:.7}
+</style></head><body>
+<div id="dk"><div id="ic"></div></div>
+<div id="sm"></div>
+<div id="tb"><button id="st"></button><div id="tasks"></div><div id="tray"></div></div>
+<div id="boot"></div>
+<script>
+const $=s=>document.querySelector(s),H=document.documentElement;
+const fs={Users:{User:{Desktop:{'readme.txt':'Добро пожаловать в симулятор Windows!\nОткрой Пуск и смени версию системы.'},Documents:{'заметки.txt':'Купить хлеб.\nПозвонить маме.'},Downloads:{}}},Windows:{System32:{'cmd.exe':'MZ'},'notepad.exe':'MZ'},'Program Files':{}};
+const OS={w95:['Windows 95','4.00.950','🪟 Пуск'],xp:['Windows XP','5.1.2600','🪟 пуск'],w7:['Windows 7','6.1.7601','🪟'],w10:['Windows 10','10.0.19045','⊞'],w11:['Windows 11','10.0.22631','⊞']};
+let os='xp',z=10,wins=[];
+const EV=matchMedia('(pointer:coarse)').matches?'click':'dblclick';
+const hasPS=()=>['w7','w10','w11'].includes(os);
+const get=p=>{let o=fs;for(const k of p){if(typeof o!='object')return;o=o[k]}return o};
+const key=(o,k)=>Object.keys(o).find(x=>x.toLowerCase()==k.toLowerCase());
+function res(cwd,s){s=s.replace(/\//g,'\\');let p=/^[a-z]:/i.test(s)?[]:[...cwd];s=s.replace(/^[a-z]:/i,'');if(s[0]=='\\')p=[];for(const k of s.split('\\').filter(Boolean)){if(k=='.')continue;if(k=='..'){p.pop();continue}const o=get(p),kk=typeof o=='object'&&key(o,k);p.push(kk||k)}return p}
+
+function win(title,ico,body,w,h){
+ w=Math.min(w,innerWidth-16);h=Math.min(h,innerHeight-90);
+ const e=document.createElement('div'),n=wins.length%8;e.className='win';
+ e.style.cssText=`left:${40+n*26}px;top:${30+n*26}px;width:${w}px;height:${h}px`;
+ e.innerHTML=`<div class="tt"><span>${ico} ${title}</span><span class="wb"><button data-a="m">_</button><button data-a="x">☐</button><button data-a="c">✕</button></span></div><div class="bd"></div>`;
+ e.querySelector('.bd').append(body);$('#dk').append(e);
+ const t=document.createElement('button');t.className='tbtn';t.textContent=ico+' '+title;$('#tasks').append(t);
+ const W={e,t};wins.push(W);
+ W.focus=()=>{e.style.display='';e.style.zIndex=++z;wins.forEach(x=>x.t.classList.toggle('on',x==W))};
+ W.close=()=>{e.remove();t.remove();wins=wins.filter(x=>x!=W)};
+ t.onclick=()=>{if(e.style.display=='none'||!t.classList.contains('on'))W.focus();else{e.style.display='none';t.classList.remove('on')}};
+ e.onpointerdown=()=>W.focus();
+ e.querySelector('.wb').onclick=ev=>{const a=ev.target.dataset.a;if(a=='c')W.close();if(a=='m'){e.style.display='none';t.classList.remove('on')}if(a=='x')e.classList.toggle('max')};
+ const tt=e.querySelector('.tt');let dx,dy,drag=0;
+ tt.onpointerdown=ev=>{if(ev.target.closest('.wb'))return;drag=1;dx=ev.clientX-e.offsetLeft;dy=ev.clientY-e.offsetTop;tt.setPointerCapture(ev.pointerId)};
+ tt.onpointermove=ev=>{if(drag&&!e.classList.contains('max')){e.style.left=ev.clientX-dx+'px';e.style.top=Math.max(0,ev.clientY-dy)+'px'}};
+ tt.onpointerup=()=>drag=0;tt.ondblclick=ev=>{if(!ev.target.closest('.wb'))e.classList.toggle('max')};
+ W.focus();return W}
+
+function notepad(p){const t=document.createElement('textarea'),nm=p&&p[p.length-1];
+ t.style.cssText='width:100%;height:100%;border:0;resize:none;font:14px Consolas,monospace;background:#fff;color:#000;user-select:text';
+ if(p)t.value=get(p);t.oninput=()=>{if(p)get(p.slice(0,-1))[nm]=t.value};
+ win((nm||'Безымянный')+' - Блокнот','📝',t,420,300)}
+
+function explorer(){let p=['Users','User'];const b=document.createElement('div');b.style.height='100%';
+ b.innerHTML='<div class="ab"><button>⬆</button><input></div><div class="fl"></div>';
+ const ad=b.querySelector('input'),fl=b.querySelector('.fl');
+ const show=()=>{ad.value='C:\\'+p.join('\\');fl.innerHTML='';const d=get(p);
+  for(const k in d){const dr=typeof d[k]=='object',f=document.createElement('div');f.className='fi';f.innerHTML=`<b>${dr?'📁':'📄'}</b>`;f.append(k);
+   f['on'+EV]=()=>{if(dr){p=[...p,k];show()}else notepad([...p,k])};fl.append(f)}
+  if(!Object.keys(d).length)fl.append('Папка пуста.')};
+ b.querySelector('button').onclick=()=>{p=p.slice(0,-1);show()};
+ ad.onkeydown=e=>{if(e.key=='Enter'){const n=res([],ad.value);if(typeof get(n)=='object')p=n;show()}};
+ show();win('Проводник','📁',b,540,360)}
+
+function term(ps){
+ let cwd=['Users','User'],hs=[],hi=0,W;
+ const d=document.createElement('div');d.className='term'+(ps?' ps':'');
+ const o=document.createElement('span'),l=document.createElement('div'),pr=document.createElement('span'),i=document.createElement('input');
+ l.style.display='flex';l.append(pr,i);d.append(o,l);
+ const P=t=>{o.textContent+=t+'\n'},pt=()=>(ps?'PS ':'')+'C:\\'+cwd.join('\\')+'> ';
+ const dt=()=>new Date().toLocaleDateString('ru-RU');
+ const ls=()=>{const x=get(cwd),ks=Object.keys(x),D=k=>typeof x[k]=='object';
+  if(ps){P('\n    Каталог: C:\\'+cwd.join('\\')+'\n\nMode    Length Name\n----    ------ ----');ks.forEach(k=>P((D(k)?'d-----':'-a----')+' '+String(D(k)?'':x[k].length).padStart(7)+' '+k))}
+  else{P(' Содержимое папки C:\\'+cwd.join('\\')+'\n');ks.forEach(k=>P(dt()+'  12:00  '+(D(k)?'<DIR>      ':String(x[k].length).padStart(10)+' ')+' '+k));P('        элементов: '+ks.length)}};
+ const procs=[['System',4,'0'],['explorer',1432,'84'],['svchost',912,'22'],['chrome',5120,'310'],['cmd',7788,'4']];
+ function exec(L){
+  const a=L.trim().match(/"[^"]*"|\S+/g)||[];if(!a.length)return;
+  const c=a[0].toLowerCase(),arg=a.slice(1).join(' ').replace(/"/g,''),nf='Системе не удается найти указанный файл.';
+  switch(c){
+  case'help':P(ps?'Команды: ls, cd, pwd, cat, mkdir, rm, echo, Get-Date, Get-Process, Get-ChildItem, whoami, hostname, ipconfig, ping, start, clear, exit, $PSVersionTable':'Команды: dir, cd, cls, echo, ver, date, time, type, mkdir, del, whoami, hostname, ipconfig, ping, tasklist, start, exit');break;
+  case'cls':case'clear':case'clear-host':o.textContent='';break;
+  case'echo':case'write-host':case'write-output':P(arg);break;
+  case'ver':P('\nMicrosoft Windows [Version '+OS[os][1]+']\n');break;
+  case'date':case'get-date':P(ps?new Date().toLocaleString('ru-RU'):'Текущая дата: '+dt());break;
+  case'time':P('Текущее время: '+new Date().toLocaleTimeString('ru-RU'));break;
+  case'pwd':case'get-location':P('\nPath\n----\nC:\\'+cwd.join('\\'));break;
+  case'cd':case'chdir':case'set-location':case'sl':
+   if(!arg){if(!ps)P('C:\\'+cwd.join('\\'))}else{const p=res(cwd,arg);if(typeof get(p)=='object')cwd=p;else P(ps?`Set-Location : Не удается найти путь "${arg}", так как он не существует.`:'Системе не удается найти указанный путь.')}break;
+  case'dir':case'ls':case'gci':case'get-childitem':ls();break;
+  case'mkdir':case'md':if(arg)get(cwd)[arg]={};break;
+  case'type':case'cat':case'get-content':{const f=get(res(cwd,arg));typeof f=='string'?P(f):P(nf)}break;
+  case'del':case'erase':case'rm':case'remove-item':{const p=res(cwd,arg),par=get(p.slice(0,-1)),k=p[p.length-1];if(par&&k in par)delete par[k];else P(nf)}break;
+  case'whoami':P('desktop-sim\\user');break;
+  case'hostname':P('DESKTOP-SIM');break;
+  case'ipconfig':P('\nНастройка протокола IP для Windows\n\nАдаптер Ethernet:\n   IPv4-адрес. . . . . . : 192.168.1.42\n   Маска подсети . . . . : 255.255.255.0\n   Основной шлюз . . . . : 192.168.1.1');break;
+  case'ping':{const h=arg||'localhost';P(`\nОбмен пакетами с ${h} по 32 байт:`);for(let n=0;n<4;n++)P(`Ответ от 93.184.216.34: число байт=32 время=${10+Math.floor(Math.random()*30)}мс TTL=56`)}break;
+  case'tasklist':case'get-process':P('\nИмя образа          PID   Память (КБ)\n=================== ===== ===========');procs.forEach(r=>P(r[0].padEnd(19)+' '+String(r[1]).padEnd(5)+' '+r[2]+'000'));break;
+  case'$psversiontable':P('\nName                Value\n----                -----\nPSVersion           5.1.'+OS[os][1].split('.')[2]+'.1\nPSEdition           Desktop');break;
+  case'start':{const m={notepad:()=>notepad(),explorer,cmd:()=>term(0),powershell:()=>term(1)},f=m[arg.toLowerCase().replace('.exe','')];f?f():P(nf)}break;
+  case'exit':W.close();break;
+  default:P(ps?`${a[0]} : Имя "${a[0]}" не распознано как имя командлета, функции, файла сценария или выполняемой программы.`:`"${a[0]}" не является внутренней или внешней командой, исполняемой программой или пакетным файлом.`)}
+  if(!ps&&c!='cls')o.textContent+='';}
+ o.textContent=ps?'Windows PowerShell\n(C) Корпорация Майкрософт (Microsoft Corporation). Все права защищены.\n\n':(os=='w95'?'Microsoft(R) Windows 95\n   (C)Copyright Microsoft Corp 1981-1996.\n\n':`Microsoft Windows [Version ${OS[os][1]}]\n(c) Корпорация Майкрософт (Microsoft Corporation). Все права защищены.\n\n`);
+ pr.textContent=pt();
+ i.onkeydown=e=>{if(e.key=='Enter'){const v=i.value;P(pt()+v);if(v.trim())hs.push(v);hi=hs.length;i.value='';exec(v);pr.textContent=pt();d.scrollTop=1e9;if(!ps)o.textContent+=''}
+  else if(e.key=='ArrowUp'){hi=Math.max(0,hi-1);i.value=hs[hi]||'';e.preventDefault()}
+  else if(e.key=='ArrowDown'){hi=Math.min(hs.length,hi+1);i.value=hs[hi]||''}};
+ d.onclick=()=>i.focus();
+ W=win(ps?'Windows PowerShell':(os=='w95'?'Сеанс MS-DOS':'Командная строка'),ps?'🔷':'⬛',d,560,340);i.focus()}
+
+function build(){
+ const sm=$('#sm'),ic=$('#ic');sm.innerHTML=ic.innerHTML='';
+ const A=[['📁','Проводник',explorer],['⬛','Командная строка',()=>term(0)]];
+ if(hasPS())A.push(['🔷','Windows PowerShell',()=>term(1)]);A.push(['📝','Блокнот',()=>notepad()]);
+ const mi=(i,n,f)=>{const m=document.createElement('div');m.className='mi';m.innerHTML=`<span>${i}</span>`;m.append(n);m.onclick=()=>{sm.style.display='none';f()};sm.append(m)};
+ A.forEach(([i,n,f])=>{mi(i,n,f);const d=document.createElement('div');d.className='di';d.innerHTML=`<b>${i}</b>`;d.append(n=='Проводник'?'Мой компьютер':n);d['on'+EV]=f;ic.append(d)});
+ const h=document.createElement('div');h.className='mh';h.textContent='СМЕНИТЬ ВЕРСИЮ WINDOWS';sm.append(h);
+ Object.keys(OS).forEach(k=>mi(k==os?'●':'○',OS[k][0],()=>boot(k)));
+ mi('⏻','Завершение работы',off);
+ $('#st').textContent=OS[os][2]}
+function boot(k){const b=$('#boot');b.style.display='flex';b.innerHTML=`<div>${OS[k][0]}</div><small>Загрузка…</small>`;
+ setTimeout(()=>{os=k;H.dataset.os=k;build();b.style.display='none'},1300)}
+function off(){wins.slice().forEach(w=>w.close());const b=$('#boot');b.style.display='flex';b.innerHTML='<small>Питание отключено. Нажмите, чтобы включить.</small>';b.onclick=()=>{b.onclick=null;boot(os)}}
+$('#st').onclick=e=>{e.stopPropagation();const s=$('#sm');s.style.display=s.style.display=='block'?'none':'block'};
+$('#dk').onpointerdown=()=>$('#sm').style.display='none';
+setInterval(()=>$('#tray').textContent=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),1000);
+$('#tray').textContent=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+H.dataset.os=os;build();
+</script></body></html>
