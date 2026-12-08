@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <title>Рандомайзер</title>
-<meta name="claude:search" content="Рандомайзер в современном стиле Windows с тумблером «Олд-режим» (Windows 98) и десятью вкладками: числа, кубики, монета, список с колесом фортуны и командами, пароли, цвета, шар судьбы, карты, отмазки, имена и эмодзи. Есть сид, звук, тряска экрана, история бросков и шкала хаоса.">
+<meta name="claude:search" content="Рандомайзер в современном стиле Windows с тумблером «Олд-режим» (Windows 98) и вкладками, включая фальшивый отчёт испытаний приёмопередатчика по QAM и PSK: числа, кубики, монета, список с колесом фортуны и командами, пароли, цвета, шар судьбы, карты, отмазки, имена и эмодзи. Есть сид, звук, тряска экрана, история бросков и шкала хаоса.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f0f4fa;--wp:radial-gradient(70% 45% at 10% 0%,#c9e0ff 0,transparent 70%),radial-gradient(50% 40% at 100% 10%,#c9f1f0 0,transparent 70%);--card:rgba(255,255,255,.72);--bd:rgba(0,0,0,.1);--btn:rgba(255,255,255,.8);--btnh:#fff;--acc:#005fb8;--acct:#fff;--tx:#1b1b1b;--mut:#616161;--in:#fff;--hi:#fff;--sh:#808080;--dk:#000;--ti:#000080;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -72,9 +72,25 @@ textarea{width:100%;box-sizing:border-box;height:96px}
 [data-skin=old] #sb>div{padding:3px 6px;box-shadow:inset 1px 1px var(--sh),inset -1px -1px var(--hi)}
 [data-skin=old] #bar{border-radius:0;box-shadow:inset 1px 1px var(--sh);margin-top:3px}
 [data-skin=old] #bar i{background:var(--ti)}
+#tk,#ic,#sm,#pw{display:none}
+[data-skin=old] body{overflow:hidden;height:100dvh;padding:0}
+[data-skin=old] #w{position:fixed;width:min(560px,calc(100vw - 16px));max-height:calc(100dvh - 90px);overflow:auto;box-sizing:border-box;z-index:5}
+[data-skin=old] #w.mx{left:0!important;top:0!important;width:100vw;max-width:none;max-height:none;height:calc(100dvh - 40px - env(safe-area-inset-bottom,0px))}
+[data-skin=old] #w.mn{display:none}
+[data-skin=old] #hd{position:sticky;top:0;z-index:3;touch-action:none;user-select:none;-webkit-user-select:none}
+[data-skin=old] #hd label{display:none}
+[data-skin=old] #tk{display:flex;align-items:center;gap:4px;position:fixed;left:0;right:0;bottom:0;height:34px;padding:3px 3px calc(3px + env(safe-area-inset-bottom,0px));background:var(--card);box-shadow:inset 0 1px var(--hi);z-index:9;box-sizing:content-box}
+[data-skin=old] #tb{flex:0 1 180px;text-align:left;overflow:hidden;text-overflow:ellipsis}
+[data-skin=old] #tb.on{font-weight:bold;box-shadow:inset 1px 1px var(--dk),inset -1px -1px var(--hi),inset 2px 2px var(--sh)}
+[data-skin=old] #sm{position:fixed;left:3px;bottom:calc(42px + env(safe-area-inset-bottom,0px));min-width:230px;padding:3px;background:var(--card);z-index:10;box-shadow:inset -1px -1px var(--dk),inset 1px 1px var(--hi),inset -2px -2px var(--sh)}
+[data-skin=old] #sm.sh{display:block}
+[data-skin=old] #sm button{display:block;width:100%;text-align:left;box-shadow:none;background:transparent;padding:10px}
+[data-skin=old] #sm button:hover{background:var(--ti);color:#fff}
+[data-skin=old] #ic{display:block;position:fixed;left:10px;top:10px;width:84px;z-index:1;background:none;box-shadow:none;border:0;color:#fff;font-size:12px;text-align:center;white-space:normal;text-shadow:1px 1px #000}
+[data-skin=old] #pw.sh{display:flex;position:fixed;inset:0;z-index:20;background:#000;color:#ff9a1f;font:bold 20px Tahoma,Arial,sans-serif;text-align:center;align-items:center;justify-content:center;padding:20px}
 </style></head><body>
 <div id="w">
-<div id="hd"><div><span class="nw">🎲 Рандомайзер</span><span class="od">🎲 Рандомайзер 98 Professional Edition</span></div><span style="display:flex;align-items:center;gap:6px"><label><input type="checkbox" id="old" class="sw"> Олд-режим</label><span class="fb"><button onclick="sk($('w'))">_</button><button onclick="sk($('w'))">□</button><button onclick="sk($('w'))">×</button></span></span></div>
+<div id="hd"><div><span class="nw">🎲 Рандомайзер</span><span class="od">🎲 Рандомайзер 98 Professional Edition</span></div><span style="display:flex;align-items:center;gap:6px"><label><input type="checkbox" id="old" class="sw"> Олд-режим</label><span class="fb"><button id="bm">_</button><button id="bx">□</button><button id="bc">×</button></span></span></div>
 <div id="tabs"></div>
 <div id="pn"></div>
 <div id="lcd" tabindex="0" aria-live="polite">Нажми КРУТИТЬ</div>
@@ -86,6 +102,10 @@ textarea{width:100%;box-sizing:border-box;height:96px}
 <fieldset><legend>История бросков</legend><div id="hist"></div></fieldset>
 <div id="sb"><div id="n">Бросков: 0</div><div>Хаос:<div id="bar"><i></i></div></div></div>
 </div>
+<div id="tk"><button id="st">🪟 <b>Пуск</b></button><button id="tb" class="on">🎲 Рандомайзер</button><span id="ck" style="margin-left:auto;padding:3px 8px"></span></div>
+<div id="sm"><button id="so">⚙ Выключить олд-режим</button><button id="sdn">⏻ Завершение работы…</button></div>
+<button id="ic"><span style="font-size:32px;display:block">🎲</span>Рандомайзер</button>
+<div id="pw" onclick="this.classList.remove('sh')">Теперь питание компьютера можно отключить.</div>
 <script>
 const $=id=>document.getElementById(id);
 let seedFn=null,cur=0,hist=[],cnt=0,H=0,Tl=0,E=0,AC;
@@ -138,14 +158,39 @@ wheel(l);return null}],
 ['Карты',`<div class=row><label>колода <select id=cd><option value=36>36</option><option value=52>52</option></select></label><label>карт <input id=cn type=number value=5 min=1 max=36></label></div>`,()=>{const rk=$('cd').value==36?['6','7','8','9','10','В','Д','К','Т']:['2','3','4','5','6','7','8','9','10','В','Д','К','Т'],d=[];for(const s of '♠♥♦♣')for(const r of rk)d.push(r+s);return sh(d).slice(0,Math.min(d.length,Math.max(1,nv('cn',1)|0))).join('  ')}],
 ['Отмазка',`<div class=row>Универсальное оправдание на любой случай.</div>`,()=>EX.map(a=>P(a)).join(' ')+'.'],
 ['Имя',`<div class=row>ФИО, которого не существует.</div>`,()=>{const f=I(0,1),s=P(SN)+(f?'а':'');return s+' '+P(NM[f])+' '+(f?P(PT).replace(/ич$/,'на').replace(/вич$/,'вна'):P(PT))}],
-['Эмодзи',`<div class=row><label>штук <input id=en type=number value=5 min=1 max=50></label></div>`,()=>Array.from({length:Math.min(50,Math.max(1,nv('en',1)|0))},()=>P(EM)).join(' ')]
+['Эмодзи',`<div class=row><label>штук <input id=en type=number value=5 min=1 max=50></label></div>`,()=>Array.from({length:Math.min(50,Math.max(1,nv('en',1)|0))},()=>P(EM)).join(' ')],
+['Отчёт',`<div class=row><label>Модуляция <select id=rm><option value=0>случайная</option><option value=1>2-PSK</option><option value=2>4-PSK</option><option value=3>6-PSK</option><option value=4>16-QAM</option><option value=5>64-QAM</option><option value=6>256-QAM</option></select></label></div><canvas id=cs width=240 height=240 style="display:block;width:100%;max-width:240px;margin:6px auto"></canvas><pre id=rp style="white-space:pre-wrap;font:13px ui-monospace,Consolas,monospace;margin:6px 0"></pre>`,()=>{
+const v=+$('rm').value,i=v?v-1:I(0,5),M=[2,4,6,16,64,256][i],q=i>2,nm=M+(q?'-QAM':'-PSK'),bits=Math.log2(M),snr=+(8+3*bits+R()*8).toFixed(1),sg=.7*Math.pow(10,-snr/20),
+f=P([433.92,868.3,915,2437.5,5180,5805.25]),sr=P([.5,1,2.5,5,10,12.5,20]),al=P([.22,.25,.35,.5]),ber=Math.pow(10,-(2+snr/4+R()*2)).toExponential(1),evm=(100*Math.pow(10,-snr/20)).toFixed(1),
+c=$('cs').getContext('2d'),pts=[],d=(x,n=1)=>x.toFixed(n),g=()=>Math.sqrt(-2*Math.log(1-R()))*Math.cos(2*Math.PI*R());
+if(q){const s=Math.sqrt(M);for(let a=0;a<s;a++)for(let b=0;b<s;b++)pts.push([(2*a-s+1)/(s-1),(2*b-s+1)/(s-1)])}else for(let k=0;k<M;k++){const th=2*Math.PI*k/M+(M==4?Math.PI/4:0);pts.push([Math.cos(th),Math.sin(th)])}
+c.fillStyle='#0a1f0a';c.fillRect(0,0,240,240);c.strokeStyle='#1a4d1a';c.beginPath();c.moveTo(120,0);c.lineTo(120,240);c.moveTo(0,120);c.lineTo(240,120);c.stroke();c.fillStyle='rgba(77,255,77,.65)';
+for(let k=0;k<500;k++){const p=P(pts);c.fillRect(120+(p[0]+g()*sg)*100-1,120-(p[1]+g()*sg)*100-1,2,2)}
+const vd=P(['ГОДЕН','ГОДЕН','ГОДЕН С ЗАМЕЧАНИЯМИ','БРАК']);
+$('rp').textContent='ОТЧЁТ ИСПЫТАНИЙ № '+I(1000,9999)+'\n'+new Date().toLocaleString('ru-RU')+'\nИзделие: приёмопередатчик ПП-'+I(10,99)+'/'+P(['А','Б','В'])+', зав. № '+I(100000,999999)+'\nИсполнитель: '+P(['Иванов И.И.','Петров П.П.','Сидорова С.С.','Кротов К.К.'])+'   t: '+I(18,47)+' °C\n\n'+
+'МОДУЛЯЦИЯ: '+nm+' ('+d(bits,2)+' бит/симв.)\nНесущая: '+f+' МГц\nСимвольная скорость: '+sr+' Мсимв/с\nБитовая скорость: '+d(sr*bits,2)+' Мбит/с\nФильтр: RRC, α='+al+'\nПолоса: '+d(sr*(1+al),2)+' МГц\n\n'+
+'ПЕРЕДАТЧИК\nМощность: '+d(R()*20-5)+' дБм\nEVM Tx: '+d(+evm*.6)+' %\nПодавление гармоник: −'+I(30,65)+' дБн\nДисбаланс I/Q: '+d(R()*2,2)+' дБ / '+d(R()*4)+'°\n\n'+
+'ПРИЁМНИК\nУровень на входе: −'+d(40+R()*45)+' дБм\nSNR: '+snr+' дБ\nEVM Rx: '+evm+' %\nBER: '+ber+'\nУход частоты: '+(R()<.5?'−':'+')+I(0,900)+' Гц\nФазовый шум: −'+I(80,110)+' дБн/Гц\n\n'+
+'ВЕРДИКТ: '+vd+'\nПримечание: '+P(['Кабель подозрительно нагрелся.','Прибор показывает то, что хочет.','Измерено в обеденный перерыв.','Спектр похож на ёлку.','Лаборант сказал «и так сойдёт».','Антенну придерживали рукой.','Кот сидел на приборе.'])+'\n\n* Все значения сгенерированы случайно и не являются результатами реальных измерений.';
+return nm+'\nSNR '+snr+' дБ  BER '+ber+'\n'+vd}]
 ];
 function tab(i){cur=i;$('pn').innerHTML=T[i][1];[...$('tabs').children].forEach((b,j)=>b.classList.toggle('on',j==i));out('Нажми КРУТИТЬ')}
 T.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t[0];b.onclick=()=>tab(i);$('tabs').appendChild(b)});
 document.addEventListener('keydown',e=>{if(e.code=='Space'&&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)){e.preventDefault();act()}});
-function skin(o){document.documentElement.dataset.skin=o?'old':'';try{localStorage.setItem('skin',o?'old':'')}catch(e){}}
+const W=$('w');function skin(o){document.documentElement.dataset.skin=o?'old':'';if(o){W.classList.remove('mn','mx');$('tb').style.display='';$('tb').classList.add('on');W.style.left=Math.max(8,(innerWidth-W.offsetWidth)/2)+'px';W.style.top='16px'}try{localStorage.setItem('skin',o?'old':'')}catch(e){}}
 $('old').onchange=e=>skin(e.target.checked);
 try{if(localStorage.getItem('skin')=='old'){$('old').checked=true;skin(true)}}catch(e){}
+const mn=v=>{W.classList.toggle('mn',v);$('tb').classList.toggle('on',!v)},mxz=()=>{W.classList.toggle('mx');$('bx').textContent=W.classList.contains('mx')?'❐':'□'},isOld=()=>!!document.documentElement.dataset.skin;
+$('bm').onclick=()=>mn(1);$('tb').onclick=()=>mn(!W.classList.contains('mn'));$('bx').onclick=mxz;$('hd').ondblclick=e=>{if(isOld()&&!e.target.closest('button'))mxz()};
+$('bc').onclick=()=>{mn(1);$('tb').style.display='none'};$('ic').onclick=()=>{$('tb').style.display='';mn(0)};
+let dg=null;const hd=$('hd');
+hd.addEventListener('pointerdown',e=>{if(!isOld()||W.classList.contains('mx')||e.target.closest('button'))return;const r=W.getBoundingClientRect();dg=[e.clientX-r.left,e.clientY-r.top];hd.setPointerCapture(e.pointerId)});
+hd.addEventListener('pointermove',e=>{if(!dg)return;W.style.left=Math.min(innerWidth-60,Math.max(60-W.offsetWidth,e.clientX-dg[0]))+'px';W.style.top=Math.min(innerHeight-80,Math.max(0,e.clientY-dg[1]))+'px'});
+hd.addEventListener('pointerup',()=>dg=null);hd.addEventListener('pointercancel',()=>dg=null);
+$('st').onclick=()=>$('sm').classList.toggle('sh');
+$('so').onclick=()=>{$('sm').classList.remove('sh');$('old').checked=false;skin(false)};
+$('sdn').onclick=()=>{$('sm').classList.remove('sh');$('pw').classList.add('sh')};
+document.addEventListener('click',e=>{if(!e.target.closest('#sm,#st'))$('sm').classList.remove('sh')});
+const ck=()=>$('ck').textContent=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});ck();setInterval(ck,20000);
 tab(0);log();
 </script></body></html>
-
